@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حساب مؤشر كتلة الجسم</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(90deg, #FFD700, #1e3c72, #000000);
+        }
+
+        h1 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #FFD700;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+            background: linear-gradient(45deg, #1e3c72, #000000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+            text-align: right;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1e3c72;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #1e3c72;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #FFD700;
+            background: white;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(45deg, #1e3c72, #2a5298);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(30, 60, 114, 0.6);
+            background: linear-gradient(45deg, #2a5298, #1e3c72);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result.normal {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: 3px solid #2E7D32;
+        }
+
+        .result.underweight {
+            background: linear-gradient(135deg, #FFD700, #FFA000);
+            color: #1e3c72;
+            border: 3px solid #F57C00;
+        }
+
+        .result.overweight {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+            color: white;
+            border: 3px solid #E65100;
+        }
+
+        .result.obese {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+            color: white;
+            border: 3px solid #B71C1C;
+        }
+
+        .bmi-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .advice {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>حساب مؤشر كتلة الجسم</h1>
+        <div class="subtitle">برعاية دكتور محمود عبدالحي</div>
+        
+        <form id="bmiForm">
+            <div class="input-group">
+                <label for="weight">الوزن (كيلوجرام)</label>
+                <input type="number" id="weight" step="0.1" min="1" max="500" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="height">الطول (سنتيمتر)</label>
+                <input type="number" id="height" step="0.1" min="50" max="300" required>
+            </div>
+            
+            <button type="submit" class="calculate-btn">حساب مؤشر كتلة الجسم</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            
+            if (!weight || !height || weight <= 0 || height <= 0) {
+                alert('يرجى إدخال قيم صحيحة للوزن والطول');
+                return false;
+            }
+            
+            // تحويل الطول من سنتيمتر إلى متر
+            const heightInMeters = height / 100;
+            
+            // حساب مؤشر كتلة الجسم
+            const bmi = weight / (heightInMeters * heightInMeters);
+            
+            // تحديد التصنيف والنصيحة
+            let category, advice, className;
+            
+            if (bmi < 18.5) {
+                category = 'نقص في الوزن';
+                className = 'underweight';
+                advice = 'ينصح بزيادة الوزن تدريجياً من خلال تناول وجبات متوازنة وغنية بالعناصر الغذائية. استشر طبيبك أو أخصائي التغذية لوضع خطة غذائية مناسبة.';
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = 'وزن طبيعي';
+                className = 'normal';
+                advice = 'مبروك! وزنك في المعدل الطبيعي. حافظ على نمط حياة صحي مع التمارين الرياضية المنتظمة والتغذية المتوازنة.';
+            } else if (bmi >= 25 && bmi < 30) {
+                category = 'زيادة في الوزن';
+                className = 'overweight';
+                advice = 'ينصح بإنقاص الوزن تدريجياً من خلال تقليل السعرات الحرارية وزيادة النشاط البدني. استشر أخصائي التغذية لوضع برنامج مناسب.';
+            } else {
+                category = 'سمنة';
+                className = 'obese';
+                advice = 'من المهم جداً استشارة طبيب مختص لوضع خطة شاملة لإنقاص الوزن تشمل النظام الغذائي والتمارين الرياضية تحت إشراف طبي.';
+            }
+            
+            // عرض النتيجة
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <div class="bmi-value">${bmi.toFixed(1)}</div>
+                <div><strong>التصنيف:</strong> ${category}</div>
+                <div class="advice">${advice}</div>
+            `;
+            
+            resultDiv.className = `result ${className}`;
+            resultDiv.style.display = 'block';
+            
+            // التمرير إلى النتيجة
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            return false;
+        }
+
+        // إضافة event listener للنموذج
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('bmiForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateBMI();
+            });
+            
+            // إضافة تأثيرات تفاعلية للحقول
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        calculateBMI();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
